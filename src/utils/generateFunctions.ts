@@ -34,33 +34,14 @@ export function generateSummary() {
 export function generateEmailContent() {
   const textarea = document.querySelector('[ns-mindsorder-textArea]') as HTMLTextAreaElement;
   const resources = getLocalStorage('orderList');
-  let emailContent = `
-      <table style="border-collapse: collapse; color: black;">
-        <tr>
-          <th style="padding: 8px; border: 1px solid black;text-align: left;">Type</th>
-          <th style="padding: 8px; border: 1px solid black;text-align: left;">Titre de la resource</th>
-          <th style="padding: 8px; border: 1px solid black;text-align: left;">Quantité</th>
-          <th style="padding: 8px; border: 1px solid black;text-align: left;">Prix</th>
-        </tr>
-    `;
 
-  resources.map((product: Resource) => {
+  const items = resources.map((product: Resource) => {
     const { type, title, quantity } = product;
-    emailContent += `
-        <tr>
-          <td style="padding: 8px; border: 1px solid black;">${type}</td>
-          <td style="padding: 8px; border: 1px solid black;">${title}</td>
-          <td style="padding: 8px; border: 1px solid black;">${quantity}}</td>
-          <td style="padding: 8px; border: 1px solid black;">${getResourcePricing(product)}.-</td>
-        </tr>
-      `;
+    return `- ${title} (${type}) - Quantité : ${quantity} - Prix : ${getResourcePricing(product)}.-`;
   });
-  emailContent += `
-      <tr>
-        <td style="padding: 8px; border: 1px solid black; text-align: right; font-weight: bold;">${getRawPrice() + getShipping()} (frais de port inclus)</td>
-      </tr>`;
 
-  emailContent += `</table>`;
+  const total = `Total : ${getRawPrice() + getShipping()}.- (frais de port inclus)`;
+  const emailContent = [...items, '', total].join('\n');
 
   if (textarea) {
     textarea.value = emailContent;
