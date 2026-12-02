@@ -3,14 +3,14 @@ import type { Resource } from './types';
 export function getResourcePricing(resource: Resource) {
   const { type, title, quantity = 0 } = resource;
   if (type === 'Infographie') {
-    return quantity * 3;
+    return quantity * 0;
   }
   if (type === 'Brochure') {
     if (title === 'Qui est minds ?') return quantity * 0;
-    return quantity * 8;
+    return quantity * 0;
   }
   if (type === 'Publication') {
-    return quantity * 22;
+    return quantity * 0;
   }
   if (type === 'Jeux') {
     return quantity * 20;
@@ -31,34 +31,25 @@ export function getRawPrice(): number {
 
 export function getShipping(): number {
   const resources: Resource[] = JSON.parse(localStorage.getItem('orderList') || '[]');
-  let totalQuantity = 0;
-  const totalBrochure = resources.reduce((acc, resource) => {
-    return resource.type === 'Brochure' ? acc + (resource.quantity ?? 0) : acc;
-  }, 0);
-  const totalInfographie = resources.reduce((acc, resource) => {
-    return resource.type === 'Infographie' ? acc + (resource.quantity ?? 0) : acc;
-  }, 0);
-  const totalPublication = resources.reduce((acc, resource) => {
-    return resource.type === 'Publication' ? acc + (resource.quantity ?? 0) : acc;
-  }, 0);
-  const totalJeux = resources.reduce((acc, resource) => {
+  let shipping = 0;
+  // totalQuantity += resources.reduce((acc, resource) => {
+  //   return resource.type === 'Brochure' ? acc + (resource.quantity ?? 0) : acc;
+  // }, 0);
+  // totalQuantity += resources.reduce((acc, resource) => {
+  //   return resource.type === 'Infographie' ? acc + (resource.quantity ?? 0) : acc;
+  // }, 0);
+  // totalQuantity += resources.reduce((acc, resource) => {
+  //   return resource.type === 'Publication' ? acc + (resource.quantity ?? 0) : acc;
+  // }, 0);
+  // if (totalQuantity > 1 && totalQuantity <= 9) {
+  //   shipping = 9;
+  // }
+  const gameQuantity = resources.reduce((acc, resource) => {
     return resource.type === 'Jeux' ? acc + (resource.quantity ?? 0) : acc;
   }, 0);
-  totalQuantity = totalBrochure + totalInfographie + totalPublication + totalJeux;
-  if (totalBrochure < 4 && totalBrochure === totalQuantity) {
-    return 0;
+  if (gameQuantity > 3) {
+    shipping = 9;
   }
-  if (totalJeux < 4 && totalJeux === totalQuantity) {
-    return 0;
-  }
-  if (totalBrochure < 4 && totalJeux < 4 && totalQuantity === totalBrochure + totalJeux) {
-    return 0;
-  }
-  if (totalQuantity > 1 && totalQuantity < 10) {
-    return 9;
-  }
-  if (totalQuantity === 1) {
-    return 0;
-  }
-  return 0;
+
+  return shipping;
 }
